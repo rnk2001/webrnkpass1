@@ -1,4 +1,4 @@
-export const DRIVE_BRIDGE_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+export const DRIVE_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxwMtHcxHUdeJI_jylrLOmw22DW5qG9yEaT2Z0lE1awTnl-0Egr4VPL7aQd8lJT65xJRw/exec";
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -13,7 +13,7 @@ function fileToBase64(file) {
 }
 
 async function callBridge(payload) {
-  if (!DRIVE_BRIDGE_URL || DRIVE_BRIDGE_URL.includes("YOUR_DEPLOYMENT_ID")) {
+  if (!DRIVE_BRIDGE_URL || DRIVE_BRIDGE_URL.includes("https://script.google.com/macros/s/AKfycbxwMtHcxHUdeJI_jylrLOmw22DW5qG9yEaT2Z0lE1awTnl-0Egr4VPL7aQd8lJT65xJRw/exec")) {
     throw new Error("ยังไม่ได้ตั้งค่า DRIVE_BRIDGE_URL ใน js/drive-bridge.js");
   }
   const res = await fetch(DRIVE_BRIDGE_URL, {
