@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workspace — Saledash</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/css/workspace.css" />
+</head>
+<body>
+  <div id="backdrop" class="backdrop"></div>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <strong class="label">Saledash</strong>
+        <button id="toggleSidebar" class="btn" type="button">⇄</button>
+      </div>
+      <button class="nav-btn" data-view="home"><span class="label">หน้าหลัก</span></button>
+      <button class="nav-btn" data-view="files"><span class="label">ไฟล์รูป & เอกสาร</span></button>
+      <button id="navDashboard" class="nav-btn" data-view="dashboard" style="display:none;"><span class="label">Dashboard</span></button>
+      <div class="section-title">หมวดหมู่</div>
+      <div id="categoryFilters"></div>
+      <div style="margin-top:auto;padding:10px 8px;border-top:1px solid var(--border);">
+        <div id="userEmail" class="label" style="font-size:12px;color:var(--muted);margin-bottom:8px;word-break:break-all;"></div>
+        <button id="logoutBtn" class="btn" type="button" style="width:100%;">ออกจากระบบ</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <button id="openDrawer" class="btn" type="button">☰ เมนู</button>
+        <strong>Saledash Workspace</strong>
+      </div>
+
+      <section id="viewHome">
+        <div class="grid-3">
+          <div class="card stat"><div class="k">จำนวนไฟล์</div><div id="statFiles" class="v">0</div></div>
+          <div class="card stat"><div class="k">สถานะระบบ</div><div class="v" style="color:var(--ok);font-size:20px;">Connected</div></div>
+          <div class="card stat"><div class="k">ที่เก็บไฟล์</div><div id="statStorage" class="v" style="font-size:20px;">0 MB</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card stat">
+            <div class="k">นาฬิกาเรียลไทม์</div>
+            <div id="clockNow" class="v"></div>
+            <div id="dateNow" style="color:var(--muted);font-size:13px;margin-top:4px;"></div>
+          </div>
+          <div class="card stat">
+            <div id="calTitle" class="k" style="font-weight:600;color:var(--text);"></div>
+            <div id="calGrid" class="calendar-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="viewFiles" style="display:none;">
+        <div class="toolbar">
+          <input id="searchInput" class="input" style="max-width:300px;" placeholder="ค้นหาชื่อไฟล์หรือหมวดหมู่..." />
+          <button id="openUploadBtn" class="btn btn-primary" type="button">+ อัปโหลด</button>
+        </div>
+        <div id="editPanel" class="card stat" style="display:none;margin-bottom:14px;">
+          <div class="grid-2" style="margin-top:0;">
+            <input id="editName" class="input" placeholder="ชื่อไฟล์ใหม่" />
+            <select id="editCategory" class="select">
+              <option>รูปภาพ</option>
+              <option>เอกสาร</option>
+              <option>สัญญา / ใบเสร็จ</option>
+              <option>อื่นๆ</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button id="saveEditBtn" class="btn btn-primary" type="button">บันทึก</button>
+            <button id="cancelEditBtn" class="btn" type="button">ยกเลิก</button>
+          </div>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>วันที่</th><th>ชื่อไฟล์</th><th>ขนาดไฟล์</th><th>จัดการ</th></tr></thead>
+            <tbody id="filesTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="viewDashboard" style="display:none;">
+        <div class="toolbar"><h2 style="margin:0;font-size:18px;">รายชื่อผู้ใช้งานในระบบ</h2></div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>ชื่อ</th><th>อีเมล</th><th>สิทธิ์</th><th>สถานะ</th></tr></thead>
+            <tbody id="usersTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="uploadModal">
+    <h3 style="margin:0 0 12px;">อัปโหลดไฟล์ขึ้น Google Drive</h3>
+    <div id="dropzone" class="dropzone">ลากไฟล์มาวาง หรือคลิกเพื่อเลือกไฟล์</div>
+    <input id="filePicker" type="file" hidden />
+    <div class="field" style="margin-top:12px;">
+      <label for="uploadName">ชื่อไฟล์</label>
+      <input id="uploadName" class="input" />
+    </div>
+    <div class="field">
+      <label for="uploadCategory">หมวดหมู่</label>
+      <select id="uploadCategory" class="select">
+        <option>รูปภาพ</option>
+        <option>เอกสาร</option>
+        <option>สัญญา / ใบเสร็จ</option>
+        <option>อื่นๆ</option>
+      </select>
+    </div>
+    <div class="progress-track"><div id="uploadProgress" class="progress-bar"></div></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn" type="button" onclick="uploadModal.close()">ยกเลิก</button>
+      <button id="confirmUploadBtn" class="btn btn-primary" type="button">เริ่มอัปโหลด</button>
+    </div>
+  </dialog>
+
+  <dialog id="previewModal">
+    <h3 style="margin:0 0 10px;">ตัวอย่างไฟล์</h3>
+    <div id="previewBody"></div>
+    <div style="text-align:right;margin-top:14px;">
+      <button class="btn" type="button" onclick="previewModal.close()">ปิด</button>
+    </div>
+  </dialog>
+
+  <dialog id="deleteModal">
+    <h3 style="margin:0 0 8px;">ยืนยันการลบ</h3>
+    <p id="deleteText" style="margin:0 0 14px;color:var(--muted);"></p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn" type="button" onclick="deleteModal.close()">ยกเลิก</button>
+      <button id="confirmDeleteBtn" class="btn btn-danger" type="button">ยืนยันลบ</button>
+    </div>
+  </dialog>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>
