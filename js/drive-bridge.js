@@ -1,4 +1,4 @@
-export const DRIVE_BRIDGE_URL = "[https://script.google.com/macros/s/AKfycbxwMtHcxHUdeJI_jylrLOmw22DW5qG9yEaT2Z0lE1awTnl-0Egr4VPL7aQd8lJT65xJRw/exec](https://script.google.com/macros/s/AKfycbxwMtHcxHUdeJI_jylrLOmw22DW5qG9yEaT2Z0lE1awTnl-0Egr4VPL7aQd8lJT65xJRw/exec)";
+export const DRIVE_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxYbrNIGIlpVVWV3Lw9f8K_b3lFG7G3gnjhukFt-wmyqMVBCLLNj7et7XlkZLmuV6OkVQ/exec";
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -20,7 +20,13 @@ async function callBridge(payload) {
     method: "POST",
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
+  const text = await res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`Bridge ตอบกลับไม่ใช่ JSON (HTTP ${res.status}): ${text.slice(0, 120)}`);
+  }
   if (!res.ok || !data.ok) {
     throw new Error(data.error || "เรียก Google Drive Bridge ไม่สำเร็จ");
   }
