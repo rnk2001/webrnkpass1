@@ -2,7 +2,6 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ค่า public config ของโปรเจกต์ Firebase
 const firebaseConfig = {
   apiKey: "AIzaSyDjFIKqvsDBGIPj6eKq2bN1qZ6RD4wOQvM",
   authDomain: "dbrnk2001.firebaseapp.com",

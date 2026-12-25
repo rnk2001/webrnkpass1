@@ -2,8 +2,8 @@ import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/
 import {
   collection, addDoc, getDocs, query, where, updateDoc, deleteDoc, doc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { auth, db } from "./firebase-client.js";
-import { uploadToDrive, fetchDriveFile, deleteDriveFile } from "./drive-bridge.js";
+import { auth, db } from "./js/firebase-client.js";
+import { uploadToDrive, fetchDriveFile, deleteDriveFile } from "./js/drive-bridge.js";
 
 const CATEGORIES = ["ทั้งหมด", "รูปภาพ", "เอกสาร", "สัญญา / ใบเสร็จ", "อื่นๆ"];
 const $ = (id) => document.getElementById(id);
@@ -170,7 +170,6 @@ async function writeAudit(action, targetId, driveFileId) {
   });
 }
 
-// Events
 document.querySelectorAll("[data-view]").forEach((btn) => {
   btn.addEventListener("click", () => {
     activeView = btn.dataset.view;

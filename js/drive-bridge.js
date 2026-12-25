@@ -1,4 +1,3 @@
-// แก้เป็น Web App URL ของ Google Apps Script ที่ Deploy แล้ว
 export const DRIVE_BRIDGE_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
 
 function fileToBase64(file) {
@@ -15,7 +14,7 @@ function fileToBase64(file) {
 
 async function callBridge(payload) {
   if (!DRIVE_BRIDGE_URL || DRIVE_BRIDGE_URL.includes("YOUR_DEPLOYMENT_ID")) {
-    throw new Error("ยังไม่ได้ตั้งค่า DRIVE_BRIDGE_URL ใน assets/js/drive-bridge.js");
+    throw new Error("ยังไม่ได้ตั้งค่า DRIVE_BRIDGE_URL ใน js/drive-bridge.js");
   }
   const res = await fetch(DRIVE_BRIDGE_URL, {
     method: "POST",
