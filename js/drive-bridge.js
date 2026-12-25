@@ -1,4 +1,4 @@
-export const DRIVE_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxwMtHcxHUdeJI_jylrLOmw22DW5qG9yEaT2Z0lE1awTnl-0Egr4VPL7aQd8lJT65xJRw/exec";
+export const DRIVE_BRIDGE_URL = "[https://script.google.com/macros/s/AKfycbxwMtHcxHUdeJI_jylrLOmw22DW5qG9yEaT2Z0lE1awTnl-0Egr4VPL7aQd8lJT65xJRw/exec](https://script.google.com/macros/s/AKfycbxwMtHcxHUdeJI_jylrLOmw22DW5qG9yEaT2Z0lE1awTnl-0Egr4VPL7aQd8lJT65xJRw/exec)";
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -46,4 +46,3 @@ export async function fetchDriveFile({ idToken, fileId }) {
 export async function deleteDriveFile({ idToken, fileId, ownerUid }) {
   return callBridge({ action: "delete", idToken, fileId, ownerUid });
 }
-```[cite: 15, 16]
