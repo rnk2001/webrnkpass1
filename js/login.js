@@ -1,35 +1,39 @@
 import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { auth } from "./js/firebase-client.js";
+import { auth } from "./firebase-client.js";
 
-const form = document.getElementById("login-form");
-const pw = document.getElementById("login-password");
-const togglePw = document.getElementById("toggle-pw");
-const err = document.getElementById("login-error");
+const form = document.getElementById("login-form") || document.getElementById("loginForm");
+const pw = document.getElementById("login-password") || document.getElementById("password");
+const togglePw = document.getElementById("toggle-pw") || document.getElementById("togglePw");
+const err = document.getElementById("login-error") || document.getElementById("loginErr");
 
 function setError(msg) {
+  if (!err) return;
   err.textContent = msg;
   err.classList.toggle("hidden", !msg);
 }
 
-togglePw.addEventListener("click", () => {
-  const hidden = pw.type === "password";
-  pw.type = hidden ? "text" : "password";
-  togglePw.textContent = hidden ? "ซ่อน" : "ดู";
-});
+if (togglePw && pw) {
+  togglePw.addEventListener("click", () => {
+    const hidden = pw.type === "password";
+    pw.type = hidden ? "text" : "password";
+    togglePw.textContent = hidden ? "ซ่อน" : "ดู";
+  });
+}
 
-form.addEventListener("submit", async (e) => {
+form?.addEventListener("submit", async (e) => {
   e.preventDefault();
   setError("");
 
-  const email = document.getElementById("login-email").value.trim();
-  const password = pw.value;
+  const emailEl = document.getElementById("login-email") || document.getElementById("email");
+  const email = (emailEl?.value || "").trim();
+  const password = pw?.value || "";
   if (!email || !password) {
     setError("กรุณากรอกอีเมลและรหัสผ่าน");
     return;
   }
 
   const btn = form.querySelector('button[type="submit"]');
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
   try {
     const cred = await signInWithEmailAndPassword(auth, email, password);
     const tokenResult = await cred.user.getIdTokenResult(true);
@@ -55,6 +59,6 @@ form.addEventListener("submit", async (e) => {
       setError(`เข้าสู่ระบบไม่สำเร็จ (${code || "unknown"})`);
     }
   } finally {
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
 });
