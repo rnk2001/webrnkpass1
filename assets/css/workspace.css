@@ -11,6 +11,10 @@
   --ok: #067647;
 }
 
+* {
+  font-family: "Prompt", sans-serif;
+}
+
 body {
   background-color: var(--bg);
   background-image:
@@ -20,7 +24,46 @@ body {
   color: var(--text);
 }
 
+/* Thin scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Calendar upload dot */
+.cal-upload-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--accent);
+  margin: 2px auto 0;
+}
+
+/* Quota bar */
+.quota-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #eef2f6;
+  overflow: hidden;
+}
+.quota-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--accent);
+}
+
 dialog::backdrop {
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(15, 23, 42, 0.42);
   backdrop-filter: blur(2px);
 }

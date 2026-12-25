@@ -15,90 +15,122 @@
       theme: {
         extend: {
           fontFamily: { prompt: ['Prompt', 'sans-serif'] },
-          colors: { canvas: '#f6f7f9', surface: '#ffffff', hairline: '#eaecf0', ultramarine: '#1d4ed8', 'ultramarine-soft': '#eff4ff' }
-        }
-      }
+          colors: {
+            canvas: '#f6f7f9',
+            surface: '#ffffff',
+            hairline: '#eaecf0',
+            ultramarine: '#1d4ed8',
+            'ultramarine-soft': '#eff4ff',
+          },
+        },
+      },
     };
   </script>
 </head>
-<body class="bg-canvas text-slate-800 antialiased min-h-screen">
+<body class="text-slate-800 antialiased min-h-screen">
   <div id="backdrop" class="fixed inset-0 z-30 bg-slate-900/35 hidden lg:hidden"></div>
 
   <div class="min-h-screen flex">
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-surface border-r border-hairline flex flex-col -translate-x-full lg:translate-x-0 transition-transform">
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-surface border-r border-hairline flex flex-col -translate-x-full lg:translate-x-0 transition-all duration-200">
       <div class="h-16 px-4 border-b border-hairline flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-ultramarine text-white flex items-center justify-center font-semibold">S</div>
-          <div class="sidebar-label">
-            <div class="text-sm font-semibold text-slate-900">Saledash</div>
-            <div class="text-[11px] text-slate-400">Drive Workspace</div>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-ultramarine text-white flex items-center justify-center font-semibold shrink-0">S</div>
+          <div class="sidebar-label min-w-0">
+            <div class="text-sm font-semibold text-slate-900 truncate">Saledash</div>
+            <div class="text-[11px] text-slate-400 truncate">Editorial Workspace</div>
           </div>
         </div>
-        <button id="toggle-sidebar" type="button" class="hidden lg:inline-flex px-2 py-1 rounded-lg border border-hairline text-xs text-slate-500 hover:bg-canvas">ย่อ</button>
+        <button id="toggle-sidebar" type="button" class="hidden lg:inline-flex px-2 py-1 rounded-lg border border-hairline text-xs text-slate-500 hover:bg-canvas" title="พับ/ขยายแถบข้าง">ย่อ</button>
       </div>
 
       <div class="flex-1 p-3 space-y-5 overflow-y-auto">
         <nav id="nav-list" class="space-y-1">
-          <button type="button" data-view="home" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas">หน้าหลัก</button>
-          <button type="button" data-view="files" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-ultramarine-soft text-ultramarine">ไฟล์รูป &amp; เอกสาร</button>
+          <button type="button" data-view="home" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas">
+            <span class="sidebar-label truncate">หน้าหลัก</span>
+          </button>
+          <button type="button" data-view="files" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-ultramarine-soft text-ultramarine">
+            <span class="sidebar-label truncate">ไฟล์ &amp; เอกสาร</span>
+          </button>
           <button id="nav-dashboard" type="button" data-view="dashboard" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas">
-            <span>Dashboard</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-ultramarine-soft text-ultramarine">Admin</span>
+            <span class="sidebar-label truncate">Dashboard</span>
+            <span class="sidebar-label text-[10px] px-1.5 py-0.5 rounded bg-ultramarine-soft text-ultramarine">Admin</span>
           </button>
         </nav>
 
-        <div>
+        <div class="sidebar-label">
           <div class="px-2.5 mb-2 text-[11px] font-medium text-slate-400">หมวดหมู่</div>
           <div id="category-filters" class="space-y-1"></div>
         </div>
       </div>
 
-      <div class="p-3 border-t border-hairline bg-canvas/60 space-y-2">
-        <div id="user-info" class="text-xs text-slate-600 px-1 truncate">กำลังโหลดผู้ใช้...</div>
-        <button id="logout-btn" type="button" class="w-full py-2 rounded-xl border border-hairline bg-white hover:bg-rose-50 hover:text-rose-600 text-xs font-medium">ออกจากระบบ</button>
+      <div class="p-3 border-t border-hairline bg-canvas/70 space-y-2">
+        <div id="user-info" class="sidebar-label text-xs text-slate-600 px-1 truncate">กำลังโหลดผู้ใช้...</div>
+        <button id="logout-btn" type="button" class="w-full py-2 rounded-xl border border-hairline bg-white hover:bg-rose-50 hover:text-rose-600 text-xs font-medium transition">
+          <span class="sidebar-label">ออกจากระบบ</span>
+        </button>
       </div>
     </aside>
 
     <div class="flex-1 min-w-0 flex flex-col">
       <header class="sticky top-0 z-20 h-16 bg-surface/90 backdrop-blur border-b border-hairline px-4 sm:px-6 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <button id="menu-btn" type="button" class="lg:hidden p-2 rounded-xl border border-hairline bg-white">☰</button>
-          <h1 id="page-title" class="text-base sm:text-lg font-semibold text-slate-900 truncate">ไฟล์รูป &amp; เอกสาร</h1>
+          <button id="menu-btn" type="button" class="lg:hidden p-2 rounded-xl border border-hairline bg-white text-slate-700">☰</button>
+          <h1 id="page-title" class="text-base sm:text-lg font-semibold text-slate-900 truncate">ไฟล์ &amp; เอกสาร</h1>
         </div>
-        <button id="upload-btn" type="button" class="px-4 py-2 rounded-xl bg-ultramarine hover:bg-blue-800 text-white text-sm font-medium">+ อัปโหลด</button>
+        <button id="upload-btn" type="button" class="px-4 py-2 rounded-xl bg-ultramarine hover:bg-blue-800 text-white text-sm font-medium shadow-sm transition shrink-0">
+          + อัปโหลด
+        </button>
       </header>
 
       <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-5">
+        <!-- 1) หน้าหลัก -->
         <section id="view-home" class="hidden space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-surface border border-hairline rounded-2xl p-5">
-              <div class="text-xs text-slate-500">จำนวนไฟล์</div>
-              <div id="stat-files" class="text-2xl font-semibold text-slate-900 mt-1">0 ไฟล์</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-surface border border-hairline rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+              <div class="text-xs text-slate-500">จำนวนไฟล์ทั้งหมด</div>
+              <div id="stat-files" class="text-2xl font-semibold text-slate-900 mt-1 tabular-nums">0 ไฟล์</div>
             </div>
-            <div class="bg-surface border border-hairline rounded-2xl p-5">
+            <div class="bg-surface border border-hairline rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
               <div class="text-xs text-slate-500">พื้นที่ใช้งาน</div>
-              <div id="stat-storage" class="text-2xl font-semibold text-slate-900 mt-1">0.00 MB (Drive)</div>
+              <div id="stat-storage" class="text-2xl font-semibold text-slate-900 mt-1 tabular-nums">0.00 MB (Drive)</div>
+            </div>
+            <div class="bg-surface border border-hairline rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+              <div class="text-xs text-slate-500">หมวดหมู่ที่ใช้งาน</div>
+              <div id="stat-categories" class="text-2xl font-semibold text-slate-900 mt-1 tabular-nums">4 หมวด</div>
             </div>
           </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="bg-surface border border-hairline rounded-2xl p-5">
-              <div id="clock-now" class="text-3xl font-semibold tabular-nums">00:00:00</div>
+            <div class="bg-surface border border-hairline rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-slate-500">เวลาประเทศไทย (GMT+7)</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-ultramarine-soft text-ultramarine">Live</span>
+              </div>
+              <div id="clock-now" class="text-3xl font-semibold text-slate-900 tabular-nums">00:00:00</div>
               <div id="date-now" class="text-sm text-slate-500 mt-1"></div>
             </div>
-            <div class="bg-surface border border-hairline rounded-2xl p-5">
-              <div id="cal-title" class="text-sm font-semibold mb-3"></div>
+
+            <div class="bg-surface border border-hairline rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+              <div class="flex items-center justify-between mb-3">
+                <div id="cal-title" class="text-sm font-semibold text-slate-900"></div>
+                <span class="text-[11px] text-slate-400">จุดแสดงวันอัปโหลด</span>
+              </div>
               <div id="cal-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
             </div>
           </div>
         </section>
 
+        <!-- 2) ไฟล์ & เอกสาร -->
         <section id="view-files" class="space-y-4">
-          <div class="bg-surface border border-hairline rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
-            <input id="search-input" type="search" placeholder="ค้นหาชื่อไฟล์หรือหมวดหมู่..."
-              class="flex-1 px-3.5 py-2 rounded-xl border border-hairline bg-canvas/60 text-sm focus:bg-white focus:outline-none focus:border-ultramarine" />
+          <div class="bg-surface border border-hairline rounded-2xl p-4 space-y-3 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="search-input" type="search" placeholder="ค้นหาชื่อไฟล์หรือหมวดหมู่..."
+                class="flex-1 px-3.5 py-2 rounded-xl border border-hairline bg-canvas/70 text-sm focus:bg-white focus:outline-none focus:border-ultramarine" />
+            </div>
+            <div id="category-pills" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <div id="edit-panel" class="hidden bg-ultramarine-soft/60 border border-ultramarine/25 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-end">
+          <div id="edit-panel" class="hidden bg-ultramarine-soft/70 border border-ultramarine/25 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-end">
             <div class="flex-1">
               <label for="edit-name" class="block text-xs font-medium text-slate-700 mb-1">ชื่อไฟล์</label>
               <input id="edit-name" type="text" class="w-full px-3 py-2 rounded-xl border border-hairline bg-white text-sm" />
@@ -118,11 +150,11 @@
             </div>
           </div>
 
-          <div class="bg-surface border border-hairline rounded-2xl overflow-hidden">
+          <div class="bg-surface border border-hairline rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse min-w-[640px]">
                 <thead>
-                  <tr class="border-b border-hairline bg-canvas/70 text-[11px] font-medium uppercase text-slate-500">
+                  <tr class="border-b border-hairline bg-canvas/75 text-[11px] font-medium uppercase text-slate-500">
                     <th class="py-3 px-4">วันที่</th>
                     <th class="py-3 px-4">ชื่อไฟล์</th>
                     <th class="py-3 px-4">ขนาดไฟล์</th>
@@ -135,15 +167,17 @@
           </div>
         </section>
 
-        <section id="view-dashboard" class="hidden bg-surface border border-hairline rounded-2xl overflow-hidden">
+        <!-- 3) Dashboard -->
+        <section id="view-dashboard" class="hidden bg-surface border border-hairline rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[600px]">
+            <table class="w-full text-left border-collapse min-w-[680px]">
               <thead>
-                <tr class="border-b border-hairline bg-canvas/70 text-[11px] font-medium uppercase text-slate-500">
+                <tr class="border-b border-hairline bg-canvas/75 text-[11px] font-medium uppercase text-slate-500">
                   <th class="py-3 px-4">ชื่อ</th>
                   <th class="py-3 px-4">อีเมล</th>
-                  <th class="py-3 px-4">สิทธิ์</th>
+                  <th class="py-3 px-4">บทบาท</th>
                   <th class="py-3 px-4">สถานะ</th>
+                  <th class="py-3 px-4 w-48">โควตาพื้นที่</th>
                 </tr>
               </thead>
               <tbody id="users-tbody" class="divide-y divide-hairline text-sm"></tbody>
@@ -154,9 +188,12 @@
     </div>
   </div>
 
-  <dialog id="uploadModal" class="rounded-2xl border border-hairline p-6 w-full max-w-md shadow-xl space-y-4">
-    <h3 class="text-base font-semibold text-slate-900">อัปโหลดไฟล์ขึ้น Drive</h3>
-    <div id="dropzone" class="border-2 border-dashed border-hairline rounded-xl p-5 text-center text-sm text-slate-600 cursor-pointer hover:border-ultramarine">
+  <dialog id="uploadModal" class="rounded-2xl border border-hairline p-6 w-full max-w-md shadow-xl space-y-4 bg-white">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-semibold text-slate-900">อัปโหลดไฟล์ขึ้น Drive</h3>
+      <button type="button" onclick="document.getElementById('uploadModal').close()" class="text-slate-400 hover:text-slate-700 text-sm">✕</button>
+    </div>
+    <div id="dropzone" class="border-2 border-dashed border-hairline rounded-xl p-5 text-center text-sm text-slate-600 cursor-pointer hover:border-ultramarine transition">
       ลากไฟล์มาวางหรือคลิกเพื่อเลือกไฟล์
       <input id="file-picker" type="file" class="hidden" />
     </div>
@@ -176,15 +213,20 @@
     </div>
   </dialog>
 
-  <dialog id="previewModal" class="rounded-2xl border border-hairline p-6 w-full max-w-2xl shadow-xl space-y-4">
-    <div id="preview-body" class="min-h-[200px]"></div>
+  <dialog id="previewModal" class="rounded-2xl border border-hairline p-6 w-full max-w-2xl shadow-xl space-y-4 bg-white">
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-semibold text-slate-900">ตัวอย่างไฟล์</h3>
+      <button type="button" onclick="document.getElementById('previewModal').close()" class="text-slate-400 hover:text-slate-700 text-sm">✕</button>
+    </div>
+    <div id="preview-body" class="min-h-[200px] overflow-auto"></div>
     <div class="flex justify-end">
       <button type="button" onclick="document.getElementById('previewModal').close()" class="px-4 py-2 rounded-xl bg-ultramarine text-white text-sm font-medium">ปิด</button>
     </div>
   </dialog>
 
-  <dialog id="deleteModal" class="rounded-2xl border border-hairline p-6 w-full max-w-md shadow-xl space-y-4">
-    <p id="delete-text" class="text-sm text-slate-700"></p>
+  <dialog id="deleteModal" class="rounded-2xl border border-hairline p-6 w-full max-w-md shadow-xl space-y-4 bg-white">
+    <h3 class="text-base font-semibold text-slate-900">ยืนยันการลบไฟล์</h3>
+    <p id="delete-text" class="text-sm text-slate-600"></p>
     <div class="flex justify-end gap-2">
       <button type="button" onclick="document.getElementById('deleteModal').close()" class="px-3.5 py-2 rounded-xl border border-hairline text-sm">ยกเลิก</button>
       <button id="confirm-delete-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-medium">ลบ</button>
