@@ -60,7 +60,10 @@
             class="w-full px-3.5 py-2.5 rounded-xl border border-hairline bg-white text-sm focus:outline-none focus:border-ultramarine focus:ring-2 focus:ring-ultramarine/15" />
         </div>
         <div>
-          <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">รหัสผ่าน</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="login-password" class="block text-sm font-medium text-slate-700">รหัสผ่าน</label>
+            <button id="toggle-pw" type="button" class="text-xs text-ultramarine hover:underline">ดู</button>
+          </div>
           <input id="login-password" type="password" required placeholder="••••••••"
             class="w-full px-3.5 py-2.5 rounded-xl border border-hairline bg-white text-sm focus:outline-none focus:border-ultramarine focus:ring-2 focus:ring-ultramarine/15" />
         </div>
@@ -72,6 +75,6 @@
       </form>
     </div>
   </div>
-  <script type="module" src="./auth-login.js"></script>
+  <script type="module" src="./login.js"></script>
 </body>
 </html>

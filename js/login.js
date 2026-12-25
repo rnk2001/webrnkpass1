@@ -1,10 +1,15 @@
 import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { auth } from "./firebase-client.js";
+import { auth } from "./js/firebase-client.js";
 
-const form = document.getElementById("loginForm");
-const pw = document.getElementById("password");
-const togglePw = document.getElementById("togglePw");
-const err = document.getElementById("loginErr");
+const form = document.getElementById("login-form");
+const pw = document.getElementById("login-password");
+const togglePw = document.getElementById("toggle-pw");
+const err = document.getElementById("login-error");
+
+function setError(msg) {
+  err.textContent = msg;
+  err.classList.toggle("hidden", !msg);
+}
 
 togglePw.addEventListener("click", () => {
   const hidden = pw.type === "password";
@@ -14,12 +19,12 @@ togglePw.addEventListener("click", () => {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  err.textContent = "";
+  setError("");
 
-  const email = document.getElementById("email").value.trim();
+  const email = document.getElementById("login-email").value.trim();
   const password = pw.value;
   if (!email || !password) {
-    err.textContent = "กรุณากรอกอีเมลและรหัสผ่าน";
+    setError("กรุณากรอกอีเมลและรหัสผ่าน");
     return;
   }
 
@@ -41,13 +46,13 @@ form.addEventListener("submit", async (e) => {
       code === "auth/wrong-password" ||
       code === "auth/user-not-found"
     ) {
-      err.textContent = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+      setError("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
     } else if (code === "auth/unauthorized-domain") {
-      err.textContent = "โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase Authentication";
+      setError("โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase Authentication");
     } else if (code === "auth/too-many-requests") {
-      err.textContent = "พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่";
+      setError("พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่");
     } else {
-      err.textContent = `เข้าสู่ระบบไม่สำเร็จ (${code || "unknown"})`;
+      setError(`เข้าสู่ระบบไม่สำเร็จ (${code || "unknown"})`);
     }
   } finally {
     btn.disabled = false;

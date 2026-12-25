@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 
 let currentUser = null;
 let currentRole = "member";
-let activeView = "home";
+let activeView = "files";
 let categoryFilter = "all";
 let searchText = "";
 let editingFile = null;
@@ -20,7 +20,7 @@ let pendingFile = null;
 
 function toast(msg) {
   const el = document.createElement("div");
-  el.className = "toast";
+  el.className = "px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs shadow-lg";
   el.textContent = msg;
   $("toastWrap").appendChild(el);
   setTimeout(() => el.remove(), 2800);
@@ -35,8 +35,8 @@ function base64ToBlob(base64, mimeType) {
 
 function renderClock() {
   const now = new Date();
-  $("clockNow").textContent = now.toLocaleTimeString("th-TH", { hour12: false });
-  $("dateNow").textContent = now.toLocaleDateString("th-TH", { dateStyle: "full" });
+  $("clock-now").textContent = now.toLocaleTimeString("th-TH", { hour12: false });
+  $("date-now").textContent = now.toLocaleDateString("th-TH", { dateStyle: "full" });
 }
 
 function renderCalendar() {
@@ -46,40 +46,45 @@ function renderCalendar() {
   const firstDay = new Date(y, m, 1).getDay();
   const days = new Date(y, m + 1, 0).getDate();
 
-  $("calTitle").textContent = now.toLocaleDateString("th-TH", { month: "long", year: "numeric" });
-  const grid = $("calGrid");
+  $("cal-title").textContent = now.toLocaleDateString("th-TH", { month: "long", year: "numeric" });
+  const grid = $("cal-grid");
   grid.innerHTML = "";
   ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"].forEach((d) => {
     const h = document.createElement("div");
-    h.className = "cal-cell";
-    h.style.color = "var(--muted)";
+    h.className = "py-1 text-slate-400";
     h.textContent = d;
     grid.appendChild(h);
   });
   for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement("div"));
   for (let d = 1; d <= days; d++) {
     const c = document.createElement("div");
-    c.className = `cal-cell ${d === now.getDate() ? "cal-today" : ""}`;
+    c.className = `py-1.5 rounded-lg ${d === now.getDate() ? "bg-ultramarine text-white font-semibold" : "text-slate-700"}`;
     c.textContent = d;
     grid.appendChild(c);
   }
 }
 
 function renderSidebar() {
-  $("userEmail").textContent = `${currentUser.email} (${currentRole})`;
-  $("navDashboard").style.display = currentRole === "admin" ? "flex" : "none";
+  $("user-info").textContent = `${currentUser.email} (${currentRole})`;
+  $("nav-dashboard").style.display = currentRole === "admin" ? "flex" : "none";
 
   document.querySelectorAll("[data-view]").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.view === activeView);
+    const active = btn.dataset.view === activeView;
+    btn.className = active
+      ? "w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-ultramarine-soft text-ultramarine"
+      : "w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas";
   });
 
-  const box = $("categoryFilters");
+  const box = $("category-filters");
   box.innerHTML = "";
   CATEGORIES.forEach((cat) => {
     const key = cat === "ทั้งหมด" ? "all" : cat;
     const btn = document.createElement("button");
-    btn.className = `nav-btn ${categoryFilter === key ? "active" : ""}`;
-    btn.innerHTML = `<span class="label">${cat}</span>`;
+    btn.type = "button";
+    btn.className = `w-full text-left px-3 py-2 rounded-xl text-xs font-medium ${
+      categoryFilter === key ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-canvas"
+    }`;
+    btn.textContent = cat;
     btn.onclick = () => {
       categoryFilter = key;
       activeView = "files";
@@ -91,8 +96,8 @@ function renderSidebar() {
 
 function renderHome() {
   const totalKB = files.reduce((s, f) => s + (Number(f.sizeKB) || 0), 0);
-  $("statFiles").textContent = `${files.length} ไฟล์`;
-  $("statStorage").textContent = `${(totalKB / 1024).toFixed(2)} MB (Drive)`;
+  $("stat-files").textContent = `${files.length} ไฟล์`;
+  $("stat-storage").textContent = `${(totalKB / 1024).toFixed(2)} MB (Drive)`;
 }
 
 function renderFiles() {
@@ -103,48 +108,50 @@ function renderFiles() {
     return okCat && okQ;
   });
 
-  $("filesTbody").innerHTML = rows.map((f) => `
-    <tr>
-      <td>${f.createdAt?.toDate ? f.createdAt.toDate().toISOString().slice(0, 10) : "-"}</td>
-      <td><strong>${f.name}</strong> <span class="badge">${f.category}</span></td>
-      <td>${f.sizeKB || 0} KB</td>
-      <td style="white-space:nowrap;">
-        <button class="btn" data-act="preview" data-id="${f.id}">ดูตัวอย่าง</button>
-        <button class="btn" data-act="download" data-id="${f.id}">ดาวน์โหลด</button>
-        <button class="btn" data-act="edit" data-id="${f.id}">แก้ไข</button>
-        <button class="btn btn-danger" data-act="del" data-id="${f.id}">ลบ</button>
+  $("files-tbody").innerHTML = rows.map((f) => `
+    <tr class="hover:bg-canvas/60">
+      <td class="py-3 px-4 text-xs text-slate-500">${f.createdAt?.toDate ? f.createdAt.toDate().toISOString().slice(0, 10) : "-"}</td>
+      <td class="py-3 px-4"><strong>${f.name}</strong> <span class="ml-1.5 px-2 py-0.5 rounded text-xs bg-canvas border border-hairline">${f.category}</span></td>
+      <td class="py-3 px-4 text-xs text-slate-600">${f.sizeKB || 0} KB</td>
+      <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+        <button type="button" class="px-2.5 py-1 rounded-lg border border-hairline text-xs hover:bg-canvas" data-act="preview" data-id="${f.id}">ดูตัวอย่าง</button>
+        <button type="button" class="px-2.5 py-1 rounded-lg border border-hairline text-xs hover:bg-canvas" data-act="download" data-id="${f.id}">ดาวน์โหลด</button>
+        <button type="button" class="px-2.5 py-1 rounded-lg border border-hairline text-xs hover:bg-canvas" data-act="edit" data-id="${f.id}">แก้ไข</button>
+        <button type="button" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 text-xs hover:bg-rose-50" data-act="del" data-id="${f.id}">ลบ</button>
       </td>
     </tr>
-  `).join("") || `<tr><td colspan="4" style="color:var(--muted);text-align:center;">ยังไม่มีไฟล์</td></tr>`;
+  `).join("") || `<tr><td colspan="4" class="py-8 text-center text-slate-400">ยังไม่มีไฟล์</td></tr>`;
 
-  $("editPanel").style.display = editingFile ? "block" : "none";
+  $("edit-panel").classList.toggle("hidden", !editingFile);
   if (editingFile) {
-    $("editName").value = editingFile.name;
-    $("editCategory").value = editingFile.category;
+    $("edit-name").value = editingFile.name;
+    $("edit-category").value = editingFile.category;
   }
 }
 
 function renderDashboard() {
   if (currentRole !== "admin") return;
-  $("usersTbody").innerHTML = users.map((u) => `
+  $("users-tbody").innerHTML = users.map((u) => `
     <tr>
-      <td>${u.name || "-"}</td>
-      <td>${u.email || "-"}</td>
-      <td><span class="badge">${u.role || "member"}</span></td>
-      <td>${u.status || "ใช้งานอยู่"}</td>
+      <td class="py-3 px-4">${u.name || "-"}</td>
+      <td class="py-3 px-4">${u.email || "-"}</td>
+      <td class="py-3 px-4">${u.role || "member"}</td>
+      <td class="py-3 px-4">${u.status || "ใช้งานอยู่"}</td>
     </tr>
-  `).join("") || `<tr><td colspan="4" style="color:var(--muted);text-align:center;">ไม่มีข้อมูลผู้ใช้</td></tr>`;
+  `).join("") || `<tr><td colspan="4" class="py-8 text-center text-slate-400">ไม่มีข้อมูลผู้ใช้</td></tr>`;
 }
 
 function render() {
-  if (activeView === "dashboard" && currentRole !== "admin") activeView = "home";
+  if (activeView === "dashboard" && currentRole !== "admin") activeView = "files";
   renderSidebar();
   renderHome();
   renderFiles();
   renderDashboard();
-  $("viewHome").style.display = activeView === "home" ? "block" : "none";
-  $("viewFiles").style.display = activeView === "files" ? "block" : "none";
-  $("viewDashboard").style.display = activeView === "dashboard" ? "block" : "none";
+  $("view-home").classList.toggle("hidden", activeView !== "home");
+  $("view-files").classList.toggle("hidden", activeView !== "files");
+  $("view-dashboard").classList.toggle("hidden", activeView !== "dashboard");
+  $("page-title").textContent =
+    activeView === "home" ? "หน้าหลัก" : activeView === "dashboard" ? "Dashboard" : "ไฟล์รูป & เอกสาร";
 }
 
 async function loadData() {
@@ -173,33 +180,37 @@ async function writeAudit(action, targetId, driveFileId) {
 document.querySelectorAll("[data-view]").forEach((btn) => {
   btn.addEventListener("click", () => {
     activeView = btn.dataset.view;
-    $("sidebar").classList.remove("open");
-    $("backdrop").classList.remove("open");
+    $("sidebar").classList.add("-translate-x-full");
+    $("backdrop").classList.add("hidden");
     render();
   });
 });
 
-$("openDrawer").addEventListener("click", () => {
-  $("sidebar").classList.add("open");
-  $("backdrop").classList.add("open");
+$("menu-btn").addEventListener("click", () => {
+  $("sidebar").classList.remove("-translate-x-full");
+  $("backdrop").classList.remove("hidden");
 });
 $("backdrop").addEventListener("click", () => {
-  $("sidebar").classList.remove("open");
-  $("backdrop").classList.remove("open");
+  $("sidebar").classList.add("-translate-x-full");
+  $("backdrop").classList.add("hidden");
 });
-$("toggleSidebar").addEventListener("click", () => $("sidebar").classList.toggle("collapsed"));
-$("logoutBtn").addEventListener("click", async () => {
+$("toggle-sidebar").addEventListener("click", () => {
+  $("sidebar").classList.toggle("w-72");
+  $("sidebar").classList.toggle("w-20");
+  document.querySelectorAll(".sidebar-label").forEach((el) => el.classList.toggle("hidden"));
+});
+$("logout-btn").addEventListener("click", async () => {
   sessionStorage.removeItem("saledash_session");
   await signOut(auth);
   window.location.replace("./index.html");
 });
 
-$("searchInput").addEventListener("input", (e) => {
+$("search-input").addEventListener("input", (e) => {
   searchText = e.target.value;
   renderFiles();
 });
 
-$("filesTbody").addEventListener("click", async (e) => {
+$("files-tbody").addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-act]");
   if (!btn) return;
   const row = files.find((f) => f.id === btn.dataset.id);
@@ -214,7 +225,7 @@ $("filesTbody").addEventListener("click", async (e) => {
 
   if (act === "del") {
     $("deleteModal").dataset.id = row.id;
-    $("deleteText").textContent = `ยืนยันลบ "${row.name}" ออกจาก Google Drive และรายการหรือไม่?`;
+    $("delete-text").textContent = `ยืนยันลบ "${row.name}" ออกจาก Google Drive และรายการหรือไม่?`;
     $("deleteModal").showModal();
     return;
   }
@@ -234,12 +245,12 @@ $("filesTbody").addEventListener("click", async (e) => {
       toast("ดาวน์โหลดไฟล์แล้ว");
     } else if (act === "preview") {
       if ((driveData.mimeType || "").startsWith("image/")) {
-        $("previewBody").innerHTML = `<img src="${url}" alt="${row.name}" style="max-width:100%;border-radius:8px;" />`;
+        $("preview-body").innerHTML = `<img src="${url}" alt="${row.name}" class="max-w-full rounded-lg" />`;
       } else if (driveData.mimeType === "application/pdf") {
-        $("previewBody").innerHTML = `<iframe src="${url}" style="width:100%;height:420px;border:0;"></iframe>`;
+        $("preview-body").innerHTML = `<iframe src="${url}" class="w-full h-[420px] border-0"></iframe>`;
       } else {
         const text = await blob.text();
-        $("previewBody").innerHTML = `<pre style="white-space:pre-wrap;background:#f8fafc;padding:12px;border-radius:8px;">${text.slice(0, 4000)}</pre>`;
+        $("preview-body").innerHTML = `<pre class="whitespace-pre-wrap bg-canvas p-4 rounded-xl text-xs">${text.slice(0, 4000)}</pre>`;
       }
       $("previewModal").showModal();
     }
@@ -248,10 +259,10 @@ $("filesTbody").addEventListener("click", async (e) => {
   }
 });
 
-$("saveEditBtn").addEventListener("click", async () => {
+$("save-edit-btn").addEventListener("click", async () => {
   if (!editingFile) return;
-  const newName = $("editName").value.trim() || editingFile.name;
-  const newCat = $("editCategory").value;
+  const newName = $("edit-name").value.trim() || editingFile.name;
+  const newCat = $("edit-category").value;
   await updateDoc(doc(db, "files", editingFile.id), { name: newName, category: newCat });
   await writeAudit("update_metadata", editingFile.id, editingFile.driveFileId);
   editingFile = null;
@@ -260,46 +271,46 @@ $("saveEditBtn").addEventListener("click", async () => {
   toast("อัปเดตข้อมูลไฟล์แล้ว");
 });
 
-$("cancelEditBtn").addEventListener("click", () => {
+$("cancel-edit-btn").addEventListener("click", () => {
   editingFile = null;
   renderFiles();
 });
 
-$("openUploadBtn").addEventListener("click", () => {
+$("upload-btn").addEventListener("click", () => {
   pendingFile = null;
-  $("uploadName").value = "";
-  $("uploadProgress").style.width = "0%";
+  $("upload-name").value = "";
+  $("upload-progress").style.width = "0%";
   $("uploadModal").showModal();
 });
 
 const dz = $("dropzone");
-dz.addEventListener("click", () => $("filePicker").click());
-dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("drag"); });
-dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+dz.addEventListener("click", () => $("file-picker").click());
+dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("border-ultramarine"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("border-ultramarine"));
 dz.addEventListener("drop", (e) => {
   e.preventDefault();
-  dz.classList.remove("drag");
+  dz.classList.remove("border-ultramarine");
   pendingFile = e.dataTransfer.files?.[0] || null;
-  if (pendingFile) $("uploadName").value = pendingFile.name;
+  if (pendingFile) $("upload-name").value = pendingFile.name;
 });
-$("filePicker").addEventListener("change", (e) => {
+$("file-picker").addEventListener("change", (e) => {
   pendingFile = e.target.files?.[0] || null;
-  if (pendingFile) $("uploadName").value = pendingFile.name;
+  if (pendingFile) $("upload-name").value = pendingFile.name;
 });
 
-$("confirmUploadBtn").addEventListener("click", async () => {
+$("confirm-upload-btn").addEventListener("click", async () => {
   if (!pendingFile) return toast("กรุณาเลือกไฟล์ก่อน");
-  const btn = $("confirmUploadBtn");
+  const btn = $("confirm-upload-btn");
   btn.disabled = true;
-  $("uploadProgress").style.width = "40%";
+  $("upload-progress").style.width = "40%";
   try {
     const idToken = await currentUser.getIdToken(true);
-    const customName = $("uploadName").value.trim() || pendingFile.name;
+    const customName = $("upload-name").value.trim() || pendingFile.name;
     const namedFile = new File([pendingFile], customName, { type: pendingFile.type });
-    const category = $("uploadCategory").value;
+    const category = $("upload-category").value;
 
     const driveRes = await uploadToDrive({ idToken, file: namedFile, category });
-    $("uploadProgress").style.width = "80%";
+    $("upload-progress").style.width = "80%";
 
     const docRef = await addDoc(collection(db, "files"), {
       name: customName,
@@ -312,7 +323,7 @@ $("confirmUploadBtn").addEventListener("click", async () => {
     });
     await writeAudit("upload", docRef.id, driveRes.fileId);
 
-    $("uploadProgress").style.width = "100%";
+    $("upload-progress").style.width = "100%";
     $("uploadModal").close();
     await loadData();
     render();
@@ -324,11 +335,11 @@ $("confirmUploadBtn").addEventListener("click", async () => {
   }
 });
 
-$("confirmDeleteBtn").addEventListener("click", async () => {
+$("confirm-delete-btn").addEventListener("click", async () => {
   const id = $("deleteModal").dataset.id;
   const row = files.find((f) => f.id === id);
   if (!row) return;
-  const btn = $("confirmDeleteBtn");
+  const btn = $("confirm-delete-btn");
   btn.disabled = true;
   try {
     const idToken = await currentUser.getIdToken(true);
