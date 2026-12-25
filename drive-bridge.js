@@ -1,0 +1,48 @@
+export const DRIVE_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxwMtHcxHUdeJI_jylrLOmw22DW5qG9yEaT2Z0lE1awTnl-0Egr4VPL7aQd8lJT65xJRw/exec";
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const raw = String(reader.result || "");
+      resolve(raw.split(",")[1] || "");
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function callBridge(payload) {
+  if (!DRIVE_BRIDGE_URL || DRIVE_BRIDGE_URL.includes("https://script.google.com/macros/s/AKfycbxwMtHcxHUdeJI_jylrLOmw22DW5qG9yEaT2Z0lE1awTnl-0Egr4VPL7aQd8lJT65xJRw/exec")) {
+    throw new Error("ยังไม่ได้ตั้งค่า DRIVE_BRIDGE_URL ใน js/drive-bridge.js");
+  }
+  const res = await fetch(DRIVE_BRIDGE_URL, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || "เรียก Google Drive Bridge ไม่สำเร็จ");
+  }
+  return data;
+}
+
+export async function uploadToDrive({ idToken, file, category }) {
+  const base64Data = await fileToBase64(file);
+  return callBridge({
+    action: "upload",
+    idToken,
+    fileName: file.name,
+    mimeType: file.type || "application/octet-stream",
+    base64Data,
+    category,
+  });
+}
+
+export async function fetchDriveFile({ idToken, fileId }) {
+  return callBridge({ action: "fetchBase64", idToken, fileId });
+}
+
+export async function deleteDriveFile({ idToken, fileId, ownerUid }) {
+  return callBridge({ action: "delete", idToken, fileId, ownerUid });
+}
