@@ -1,44 +1,77 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>เข้าสู่ระบบ — Saledash Workspace</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saledash — เข้าสู่ระบบ</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231d4ed8'/></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/css/workspace.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { prompt: ['Prompt', 'sans-serif'] },
+          colors: { canvas: '#f6f7f9', surface: '#ffffff', hairline: '#eaecf0', ultramarine: '#1d4ed8', 'ultramarine-soft': '#eff4ff' }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { font-family: 'Prompt', sans-serif; }
+    .editorial-grid {
+      background-color: #f6f7f9;
+      background-image:
+        linear-gradient(to right, rgba(208, 213, 221, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(208, 213, 221, 0.35) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
 </head>
-<body>
-  <main class="login-wrap">
-    <section class="card login-card">
-      <h1 style="margin:0 0 4px;font-size:22px;">Saledash Workspace</h1>
-      <p style="margin:0 0 20px;color:var(--muted);font-size:14px;">Firebase Auth + Firestore + Google Drive Bridge</p>
-      <form id="loginForm" novalidate>
-        <div class="field">
-          <label for="email">อีเมล</label>
-          <input id="email" class="input" type="email" required autocomplete="username" />
-        </div>
-        <div class="field">
-          <label for="password">รหัสผ่าน</label>
-          <div class="pw-row">
-            <input id="password" class="input" type="password" required autocomplete="current-password" />
-            <button id="togglePw" class="btn" type="button">ดู</button>
+<body class="editorial-grid text-slate-800 antialiased min-h-screen flex items-center justify-center p-4 sm:p-6">
+  <div class="w-full max-w-md relative">
+    <div class="hidden sm:block absolute -top-3 -left-3 w-4 h-4 border-t-2 border-l-2 border-ultramarine/40 pointer-events-none"></div>
+    <div class="hidden sm:block absolute -bottom-3 -right-3 w-4 h-4 border-b-2 border-r-2 border-ultramarine/40 pointer-events-none"></div>
+
+    <div class="bg-surface border border-hairline rounded-2xl shadow-[0_10px_30px_-12px_rgba(16,24,40,0.08)] p-6 sm:p-8">
+      <div class="flex items-center justify-between mb-7">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-ultramarine text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M4 7h10l-3 5h9l-10 7 3-6H4z" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-semibold text-slate-900 leading-none">Saledash</h1>
+            <p class="text-xs text-slate-500 mt-1">Workspace Portal</p>
           </div>
         </div>
-        <p id="loginErr" style="color:var(--danger);font-size:13px;min-height:18px;margin:0 0 10px;"></p>
-        <button class="btn btn-primary" type="submit" style="width:100%;padding:10px 14px;">เข้าสู่ระบบ</button>
-      </form>
-      <div class="security-box">
-        <strong>ความปลอดภัย</strong>
-        <ul>
-          <li>ไม่เก็บ Credential ของ Google Drive ในฝั่งเว็บ</li>
-          <li>ตรวจ Firebase ID Token + RBAC ก่อนอัปโหลด/ลบ</li>
-          <li>ดูตัวอย่างผ่าน Blob/Data URL โดยไม่เปิดลิงก์สาธารณะ</li>
-        </ul>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-ultramarine-soft text-ultramarine border border-ultramarine/15">
+          Firebase Auth
+        </span>
       </div>
-    </section>
-  </main>
-  <script type="module" src="./js/login.js"></script>
+
+      <form id="login-form" class="space-y-4" novalidate>
+        <div>
+          <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1.5">อีเมล</label>
+          <input id="login-email" type="email" required placeholder="name@company.co.th"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-hairline bg-white text-sm focus:outline-none focus:border-ultramarine focus:ring-2 focus:ring-ultramarine/15" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">รหัสผ่าน</label>
+          <input id="login-password" type="password" required placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-hairline bg-white text-sm focus:outline-none focus:border-ultramarine focus:ring-2 focus:ring-ultramarine/15" />
+        </div>
+        <div id="login-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+        <button type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-ultramarine hover:bg-blue-800 text-white text-sm font-medium shadow-sm transition">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+    </div>
+  </div>
+  <script type="module" src="./auth-login.js"></script>
 </body>
 </html>

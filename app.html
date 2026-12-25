@@ -1,140 +1,93 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Workspace — Saledash</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saledash Workspace</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231d4ed8'/></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/css/workspace.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./workspace.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { prompt: ['Prompt', 'sans-serif'] },
+          colors: { canvas: '#f6f7f9', surface: '#ffffff', hairline: '#eaecf0', ultramarine: '#1d4ed8', 'ultramarine-soft': '#eff4ff' }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
-  <div id="backdrop" class="backdrop"></div>
-  <div class="app-shell">
-    <aside id="sidebar" class="sidebar">
-      <div class="brand">
-        <strong class="label">Saledash</strong>
-        <button id="toggleSidebar" class="btn" type="button">⇄</button>
+<body class="bg-canvas text-slate-800 antialiased min-h-screen">
+  <div id="backdrop" class="fixed inset-0 z-30 bg-slate-900/35 hidden lg:hidden"></div>
+
+  <div class="min-h-screen flex">
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-surface border-r border-hairline flex flex-col -translate-x-full lg:translate-x-0 transition-transform">
+      <div class="h-16 px-4 border-b border-hairline flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-ultramarine text-white flex items-center justify-center font-semibold">S</div>
+        <div>
+          <div class="text-sm font-semibold text-slate-900">Saledash</div>
+          <div class="text-[11px] text-slate-400">Drive Workspace</div>
+        </div>
       </div>
-      <button class="nav-btn" data-view="home"><span class="label">หน้าหลัก</span></button>
-      <button class="nav-btn" data-view="files"><span class="label">ไฟล์รูป & เอกสาร</span></button>
-      <button id="navDashboard" class="nav-btn" data-view="dashboard" style="display:none;"><span class="label">Dashboard</span></button>
-      <div class="section-title">หมวดหมู่</div>
-      <div id="categoryFilters"></div>
-      <div style="margin-top:auto;padding:10px 8px;border-top:1px solid var(--border);">
-        <div id="userEmail" class="label" style="font-size:12px;color:var(--muted);margin-bottom:8px;word-break:break-all;"></div>
-        <button id="logoutBtn" class="btn" type="button" style="width:100%;">ออกจากระบบ</button>
+
+      <nav id="nav-list" class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <button type="button" data-view="home" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas">หน้าหลัก</button>
+        <button type="button" data-view="files" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-ultramarine-soft text-ultramarine">ไฟล์รูป &amp; เอกสาร</button>
+        <button type="button" data-view="dashboard" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas">
+          <span>Dashboard</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-ultramarine-soft text-ultramarine">Admin</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-hairline bg-canvas/60 space-y-2">
+        <div id="user-info" class="text-xs text-slate-600 px-1 truncate">กำลังโหลดผู้ใช้...</div>
+        <button id="logout-btn" type="button" class="w-full py-2 rounded-xl border border-hairline bg-white hover:bg-rose-50 hover:text-rose-600 text-xs font-medium">ออกจากระบบ</button>
       </div>
     </aside>
 
-    <main class="main">
-      <div class="topbar">
-        <button id="openDrawer" class="btn" type="button">☰ เมนู</button>
-        <strong>Saledash Workspace</strong>
-      </div>
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-surface/90 backdrop-blur border-b border-hairline px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="menu-btn" type="button" class="lg:hidden p-2 rounded-xl border border-hairline bg-white">☰</button>
+          <h1 id="page-title" class="text-base sm:text-lg font-semibold text-slate-900 truncate">ไฟล์รูป &amp; เอกสาร</h1>
+        </div>
+        <button id="upload-btn" type="button" class="px-4 py-2 rounded-xl bg-ultramarine hover:bg-blue-800 text-white text-sm font-medium">+ อัปโหลด</button>
+      </header>
 
-      <section id="viewHome">
-        <div class="grid-3">
-          <div class="card stat"><div class="k">จำนวนไฟล์</div><div id="statFiles" class="v">0</div></div>
-          <div class="card stat"><div class="k">สถานะระบบ</div><div class="v" style="color:var(--ok);font-size:20px;">Connected</div></div>
-          <div class="card stat"><div class="k">ที่เก็บไฟล์</div><div id="statStorage" class="v" style="font-size:20px;">0 MB</div></div>
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-4">
+        <div class="bg-surface border border-hairline rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+          <input id="search-input" type="search" placeholder="ค้นหาชื่อไฟล์หรือหมวดหมู่..."
+            class="flex-1 px-3.5 py-2 rounded-xl border border-hairline bg-canvas/60 text-sm focus:bg-white focus:outline-none focus:border-ultramarine" />
         </div>
-        <div class="grid-2">
-          <div class="card stat">
-            <div class="k">นาฬิกาเรียลไทม์</div>
-            <div id="clockNow" class="v"></div>
-            <div id="dateNow" style="color:var(--muted);font-size:13px;margin-top:4px;"></div>
-          </div>
-          <div class="card stat">
-            <div id="calTitle" class="k" style="font-weight:600;color:var(--text);"></div>
-            <div id="calGrid" class="calendar-grid"></div>
-          </div>
-        </div>
-      </section>
 
-      <section id="viewFiles" style="display:none;">
-        <div class="toolbar">
-          <input id="searchInput" class="input" style="max-width:300px;" placeholder="ค้นหาชื่อไฟล์หรือหมวดหมู่..." />
-          <button id="openUploadBtn" class="btn btn-primary" type="button">+ อัปโหลด</button>
-        </div>
-        <div id="editPanel" class="card stat" style="display:none;margin-bottom:14px;">
-          <div class="grid-2" style="margin-top:0;">
-            <input id="editName" class="input" placeholder="ชื่อไฟล์ใหม่" />
-            <select id="editCategory" class="select">
-              <option>รูปภาพ</option>
-              <option>เอกสาร</option>
-              <option>สัญญา / ใบเสร็จ</option>
-              <option>อื่นๆ</option>
-            </select>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            <button id="saveEditBtn" class="btn btn-primary" type="button">บันทึก</button>
-            <button id="cancelEditBtn" class="btn" type="button">ยกเลิก</button>
+        <div class="bg-surface border border-hairline rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr class="border-b border-hairline bg-canvas/70 text-[11px] font-medium uppercase text-slate-500">
+                  <th class="py-3 px-4">วันที่</th>
+                  <th class="py-3 px-4">ชื่อไฟล์</th>
+                  <th class="py-3 px-4">ขนาดไฟล์</th>
+                  <th class="py-3 px-4 text-right">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="files-tbody" class="divide-y divide-hairline text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <div class="card table-wrap">
-          <table>
-            <thead><tr><th>วันที่</th><th>ชื่อไฟล์</th><th>ขนาดไฟล์</th><th>จัดการ</th></tr></thead>
-            <tbody id="filesTbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="viewDashboard" style="display:none;">
-        <div class="toolbar"><h2 style="margin:0;font-size:18px;">รายชื่อผู้ใช้งานในระบบ</h2></div>
-        <div class="card table-wrap">
-          <table>
-            <thead><tr><th>ชื่อ</th><th>อีเมล</th><th>สิทธิ์</th><th>สถานะ</th></tr></thead>
-            <tbody id="usersTbody"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+      </main>
+    </div>
   </div>
 
-  <dialog id="uploadModal">
-    <h3 style="margin:0 0 12px;">อัปโหลดไฟล์ขึ้น Google Drive</h3>
-    <div id="dropzone" class="dropzone">ลากไฟล์มาวาง หรือคลิกเพื่อเลือกไฟล์</div>
-    <input id="filePicker" type="file" hidden />
-    <div class="field" style="margin-top:12px;">
-      <label for="uploadName">ชื่อไฟล์</label>
-      <input id="uploadName" class="input" />
-    </div>
-    <div class="field">
-      <label for="uploadCategory">หมวดหมู่</label>
-      <select id="uploadCategory" class="select">
-        <option>รูปภาพ</option>
-        <option>เอกสาร</option>
-        <option>สัญญา / ใบเสร็จ</option>
-        <option>อื่นๆ</option>
-      </select>
-    </div>
-    <div class="progress-track"><div id="uploadProgress" class="progress-bar"></div></div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-      <button class="btn" type="button" onclick="uploadModal.close()">ยกเลิก</button>
-      <button id="confirmUploadBtn" class="btn btn-primary" type="button">เริ่มอัปโหลด</button>
-    </div>
-  </dialog>
+  <dialog id="uploadModal" class="rounded-2xl border border-hairline p-6 w-full max-w-md shadow-xl"></dialog>
+  <dialog id="previewModal" class="rounded-2xl border border-hairline p-6 w-full max-w-2xl shadow-xl"></dialog>
+  <dialog id="deleteModal" class="rounded-2xl border border-hairline p-6 w-full max-w-md shadow-xl"></dialog>
+  <div id="toastWrap" class="fixed bottom-5 right-5 z-50 grid gap-2"></div>
 
-  <dialog id="previewModal">
-    <h3 style="margin:0 0 10px;">ตัวอย่างไฟล์</h3>
-    <div id="previewBody"></div>
-    <div style="text-align:right;margin-top:14px;">
-      <button class="btn" type="button" onclick="previewModal.close()">ปิด</button>
-    </div>
-  </dialog>
-
-  <dialog id="deleteModal">
-    <h3 style="margin:0 0 8px;">ยืนยันการลบ</h3>
-    <p id="deleteText" style="margin:0 0 14px;color:var(--muted);"></p>
-    <div style="display:flex;justify-content:flex-end;gap:8px;">
-      <button class="btn" type="button" onclick="deleteModal.close()">ยกเลิก</button>
-      <button id="confirmDeleteBtn" class="btn btn-danger" type="button">ยืนยันลบ</button>
-    </div>
-  </dialog>
-
-  <div id="toastWrap" class="toast-wrap"></div>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
