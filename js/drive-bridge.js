@@ -1,4 +1,4 @@
-export const DRIVE_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxYbrNIGIlpVVWV3Lw9f8K_b3lFG7G3gnjhukFt-wmyqMVBCLLNj7et7XlkZLmuV6OkVQ/exec";
+export const DRIVE_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxXb59bwZzKcbOzZT0f46C88I0eRp7HV1dJQX7f93j8u5wBYeIWdpXWUXEb9VQImRTkVw/exec";
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
