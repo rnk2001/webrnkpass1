@@ -6,6 +6,7 @@ import { auth, db } from "./js/firebase-client.js";
 import { uploadToDrive, fetchDriveFile, deleteDriveFile } from "./js/drive-bridge.js";
 
 const CATEGORIES = ["ทั้งหมด", "รูปภาพ", "เอกสาร", "สัญญา / ใบเสร็จ", "อื่นๆ"];
+const MAX_CACHED_PREVIEWS = 8;
 const $ = (id) => document.getElementById(id);
 
 let currentUser = null;
@@ -17,6 +18,7 @@ let editingFile = null;
 let files = [];
 let users = [];
 let pendingFile = null;
+const previewUrlCache = new Map();
 
 function toast(msg) {
   const el = document.createElement("div");
@@ -52,6 +54,52 @@ function base64ToBlob(base64, mimeType) {
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new Blob([bytes], { type: mimeType || "application/octet-stream" });
+}
+
+function cachePreviewUrl(key, url) {
+  if (!key || !url) return;
+  if (previewUrlCache.has(key)) {
+    const oldUrl = previewUrlCache.get(key);
+    previewUrlCache.delete(key);
+    previewUrlCache.set(key, url);
+    if (oldUrl !== url) setTimeout(() => URL.revokeObjectURL(oldUrl), 1500);
+    return;
+  }
+  previewUrlCache.set(key, url);
+  while (previewUrlCache.size > MAX_CACHED_PREVIEWS) {
+    const oldestKey = previewUrlCache.keys().next().value;
+    const oldestUrl = previewUrlCache.get(oldestKey);
+    previewUrlCache.delete(oldestKey);
+    if (oldestUrl) URL.revokeObjectURL(oldestUrl);
+  }
+}
+
+function removeCachedPreviewUrl(key) {
+  if (!key || !previewUrlCache.has(key)) return;
+  const url = previewUrlCache.get(key);
+  previewUrlCache.delete(key);
+  if (url) URL.revokeObjectURL(url);
+}
+
+function clearPreviewCache() {
+  previewUrlCache.forEach((url) => {
+    if (url) URL.revokeObjectURL(url);
+  });
+  previewUrlCache.clear();
+}
+
+async function getAuthToken(forceRefresh = false) {
+  return currentUser.getIdToken(forceRefresh);
+}
+
+async function fetchDriveFileWithRetry(fileId) {
+  const idToken = await getAuthToken(false);
+  try {
+    return await fetchDriveFile({ idToken, fileId });
+  } catch {
+    const freshToken = await getAuthToken(true);
+    return await fetchDriveFile({ idToken: freshToken, fileId });
+  }
 }
 
 function escapeHtml(str) {
@@ -282,6 +330,7 @@ $("toggle-sidebar").addEventListener("click", () => {
   renderSidebar();
 });
 $("logout-btn").addEventListener("click", async () => {
+  clearPreviewCache();
   sessionStorage.removeItem("saledash_session");
   await signOut(auth);
   window.location.replace("./index.html");
@@ -317,11 +366,27 @@ $("files-tbody").addEventListener("click", async (e) => {
     return;
   }
 
+  const originalText = btn.textContent;
   btn.disabled = true;
+  btn.textContent = act === "preview" ? "กำลังเปิด..." : "กำลังโหลด...";
 
+  let tab = null;
   try {
-    const idToken = await currentUser.getIdToken(true);
-    const driveData = await fetchDriveFile({ idToken, fileId: row.driveFileId });
+    if (act === "preview") {
+      const cachedUrl = previewUrlCache.get(row.driveFileId);
+      if (cachedUrl) {
+        const opened = window.open(cachedUrl, "_blank", "noopener");
+        if (opened) {
+          toast("เปิดในแท็บใหม่แล้ว");
+        } else {
+          toast("เบราว์เซอร์บล็อกแท็บใหม่ กรุณาอนุญาตป๊อปอัป");
+        }
+        return;
+      }
+      tab = window.open("", "_blank", "noopener");
+    }
+
+    const driveData = await fetchDriveFileWithRetry(row.driveFileId);
     const blob = base64ToBlob(driveData.base64Data, driveData.mimeType);
     const url = URL.createObjectURL(blob);
 
@@ -335,19 +400,25 @@ $("files-tbody").addEventListener("click", async (e) => {
       setTimeout(() => URL.revokeObjectURL(url), 1500);
       toast("ดาวน์โหลดไฟล์แล้ว");
     } else if (act === "preview") {
-      const opened = window.open(url, "_blank", "noopener");
-      if (opened) {
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      cachePreviewUrl(row.driveFileId, url);
+      if (tab) {
+        tab.location.href = url;
         toast("เปิดในแท็บใหม่แล้ว");
       } else {
-        URL.revokeObjectURL(url);
-        toast("เบราว์เซอร์บล็อกแท็บใหม่ กรุณาอนุญาตป๊อปอัป");
+        const opened = window.open(url, "_blank", "noopener");
+        if (opened) {
+          toast("เปิดในแท็บใหม่แล้ว");
+        } else {
+          toast("เบราว์เซอร์บล็อกแท็บใหม่ กรุณาอนุญาตป๊อปอัป");
+        }
       }
     }
   } catch (err) {
+    if (tab && !tab.closed) tab.close();
     toast(err?.message || "เกิดข้อผิดพลาดในการดึงไฟล์");
   } finally {
     btn.disabled = false;
+    btn.textContent = originalText;
   }
 });
 
@@ -393,7 +464,7 @@ $("confirm-upload-btn").addEventListener("click", async () => {
   btn.disabled = true;
   setUploadProgress(35);
   try {
-    const idToken = await currentUser.getIdToken(true);
+    const idToken = await getAuthToken(false);
     const customName = $("upload-name").value.trim() || pendingFile.name;
     const namedFile = new File([pendingFile], customName, { type: pendingFile.type });
     const category = $("upload-category").value;
@@ -431,10 +502,11 @@ $("confirm-delete-btn").addEventListener("click", async () => {
   const btn = $("confirm-delete-btn");
   btn.disabled = true;
   try {
-    const idToken = await currentUser.getIdToken(true);
+    const idToken = await getAuthToken(false);
     await deleteDriveFile({ idToken, fileId: row.driveFileId, ownerUid: row.ownerUid });
     await deleteDoc(doc(db, "files", row.id));
     await writeAudit("delete", row.id, row.driveFileId);
+    removeCachedPreviewUrl(row.driveFileId);
     delete $("deleteModal").dataset.id;
     $("deleteModal").close();
     await loadData();
@@ -449,6 +521,7 @@ $("confirm-delete-btn").addEventListener("click", async () => {
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
+    clearPreviewCache();
     window.location.replace("./index.html");
     return;
   }
