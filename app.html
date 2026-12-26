@@ -32,7 +32,7 @@
 
   <div class="min-h-screen flex">
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-surface border-r border-hairline flex flex-col -translate-x-full lg:translate-x-0 transition-all duration-200">
-      <div class="h-16 px-4 border-b border-hairline flex items-center justify-between gap-2">
+      <div class="h-16 px-3.5 border-b border-hairline flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-ultramarine text-white flex items-center justify-center font-semibold shrink-0">S</div>
           <div class="sidebar-label min-w-0">
@@ -40,33 +40,56 @@
             <div class="text-[11px] text-slate-400 truncate">Editorial Workspace</div>
           </div>
         </div>
-        <button id="toggle-sidebar" type="button" class="hidden lg:inline-flex px-2 py-1 rounded-lg border border-hairline text-xs text-slate-500 hover:bg-canvas" title="พับ/ขยายแถบข้าง">ย่อ</button>
+        <button id="toggle-sidebar" type="button" aria-label="พับหรือขยายแถบข้าง"
+          class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-hairline text-slate-600 hover:bg-canvas shrink-0" title="ย่อ/ขยายเมนู">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
       </div>
 
-      <div class="flex-1 p-3 space-y-5 overflow-y-auto">
+      <div class="flex-1 p-3 space-y-1 overflow-y-auto">
         <nav id="nav-list" class="space-y-1">
-          <button type="button" data-view="home" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas">
+          <button type="button" data-view="home" title="หน้าหลัก"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z" stroke-linejoin="round" />
+            </svg>
             <span class="sidebar-label truncate">หน้าหลัก</span>
           </button>
-          <button type="button" data-view="files" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-ultramarine-soft text-ultramarine">
+          <button type="button" data-view="files" title="ไฟล์ & เอกสาร"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-ultramarine-soft text-ultramarine">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+            </svg>
             <span class="sidebar-label truncate">ไฟล์ &amp; เอกสาร</span>
           </button>
-          <button id="nav-dashboard" type="button" data-view="dashboard" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas">
-            <span class="sidebar-label truncate">Dashboard</span>
-            <span class="sidebar-label text-[10px] px-1.5 py-0.5 rounded bg-ultramarine-soft text-ultramarine">Admin</span>
+          <button id="nav-dashboard" type="button" data-view="dashboard" title="Dashboard"
+            class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                <rect x="3" y="16" width="7" height="5" rx="1.5" />
+              </svg>
+              <span class="sidebar-label truncate">Dashboard</span>
+            </span>
+            <span class="sidebar-label text-[10px] px-1.5 py-0.5 rounded bg-ultramarine-soft text-ultramarine shrink-0">Admin</span>
           </button>
         </nav>
-
-        <div class="sidebar-label">
-          <div class="px-2.5 mb-2 text-[11px] font-medium text-slate-400">หมวดหมู่</div>
-          <div id="category-filters" class="space-y-1"></div>
-        </div>
       </div>
 
       <div class="p-3 border-t border-hairline bg-canvas/70 space-y-2">
         <div id="user-info" class="sidebar-label text-xs text-slate-600 px-1 truncate">กำลังโหลดผู้ใช้...</div>
-        <button id="logout-btn" type="button" class="w-full py-2 rounded-xl border border-hairline bg-white hover:bg-rose-50 hover:text-rose-600 text-xs font-medium transition">
-          <span class="sidebar-label">ออกจากระบบ</span>
+        <button id="logout-btn" type="button" title="ออกจากระบบ"
+          class="w-full py-2 px-3 rounded-xl border border-hairline bg-white hover:bg-rose-50 hover:text-rose-600 text-xs font-medium transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="M16 17l5-5-5-5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M21 12H9" stroke-linecap="round" />
+          </svg>
+          <span class="sidebar-label truncate">ออกจากระบบ</span>
         </button>
       </div>
     </aside>
@@ -83,7 +106,6 @@
       </header>
 
       <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-5">
-        <!-- 1) หน้าหลัก -->
         <section id="view-home" class="hidden space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-surface border border-hairline rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
@@ -96,7 +118,7 @@
             </div>
             <div class="bg-surface border border-hairline rounded-2xl p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
               <div class="text-xs text-slate-500">หมวดหมู่ที่ใช้งาน</div>
-              <div id="stat-categories" class="text-2xl font-semibold text-slate-900 mt-1 tabular-nums">4 หมวด</div>
+              <div id="stat-categories" class="text-2xl font-semibold text-slate-900 mt-1 tabular-nums">0 หมวด</div>
             </div>
           </div>
 
@@ -120,7 +142,6 @@
           </div>
         </section>
 
-        <!-- 2) ไฟล์ & เอกสาร -->
         <section id="view-files" class="space-y-4">
           <div class="bg-surface border border-hairline rounded-2xl p-4 space-y-3 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
             <div class="flex flex-col sm:flex-row gap-3">
@@ -167,7 +188,6 @@
           </div>
         </section>
 
-        <!-- 3) Dashboard -->
         <section id="view-dashboard" class="hidden bg-surface border border-hairline rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[680px]">
@@ -188,28 +208,52 @@
     </div>
   </div>
 
-  <dialog id="uploadModal" class="rounded-2xl border border-hairline p-6 w-full max-w-md shadow-xl space-y-4 bg-white">
-    <div class="flex items-center justify-between">
-      <h3 class="text-base font-semibold text-slate-900">อัปโหลดไฟล์ขึ้น Drive</h3>
-      <button type="button" onclick="document.getElementById('uploadModal').close()" class="text-slate-400 hover:text-slate-700 text-sm">✕</button>
+  <dialog id="uploadModal" class="rounded-2xl border border-hairline p-0 w-full max-w-md shadow-2xl bg-white overflow-hidden">
+    <div class="px-6 py-4 border-b border-hairline bg-canvas/60 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-semibold text-slate-900">อัปโหลดไฟล์ขึ้น Drive</h3>
+        <p class="text-xs text-slate-500">เลือกไฟล์และหมวดหมู่ที่ต้องการจัดเก็บ</p>
+      </div>
+      <button type="button" onclick="document.getElementById('uploadModal').close()" class="w-8 h-8 rounded-lg hover:bg-white text-slate-400 hover:text-slate-700 text-sm">✕</button>
     </div>
-    <div id="dropzone" class="border-2 border-dashed border-hairline rounded-xl p-5 text-center text-sm text-slate-600 cursor-pointer hover:border-ultramarine transition">
-      ลากไฟล์มาวางหรือคลิกเพื่อเลือกไฟล์
-      <input id="file-picker" type="file" class="hidden" />
-    </div>
-    <input id="upload-name" type="text" placeholder="ชื่อไฟล์ (เว้นว่างเพื่อใช้ชื่อเดิม)" class="w-full px-3 py-2 rounded-xl border border-hairline text-sm" />
-    <select id="upload-category" class="w-full px-3 py-2 rounded-xl border border-hairline text-sm">
-      <option value="รูปภาพ">รูปภาพ</option>
-      <option value="เอกสาร" selected>เอกสาร</option>
-      <option value="สัญญา / ใบเสร็จ">สัญญา / ใบเสร็จ</option>
-      <option value="อื่นๆ">อื่นๆ</option>
-    </select>
-    <div class="w-full h-2 bg-canvas rounded-full overflow-hidden border border-hairline">
-      <div id="upload-progress" class="h-full bg-ultramarine transition-all" style="width:0%"></div>
-    </div>
-    <div class="flex justify-end gap-2">
-      <button type="button" onclick="document.getElementById('uploadModal').close()" class="px-3.5 py-2 rounded-xl border border-hairline text-sm">ยกเลิก</button>
-      <button id="confirm-upload-btn" type="button" class="px-4 py-2 rounded-xl bg-ultramarine text-white text-sm font-medium">อัปโหลด</button>
+
+    <div class="p-6 space-y-4">
+      <div id="dropzone" class="border-2 border-dashed border-hairline rounded-2xl p-6 text-center cursor-pointer hover:border-ultramarine hover:bg-ultramarine-soft/30 transition">
+        <div class="w-10 h-10 rounded-xl bg-ultramarine-soft text-ultramarine mx-auto mb-2.5 flex items-center justify-center font-semibold">↑</div>
+        <div class="text-sm font-medium text-slate-800">ลากไฟล์มาวางหรือคลิกเพื่อเลือกไฟล์</div>
+        <div id="upload-file-meta" class="text-xs text-slate-400 mt-1">รองรับ JPG, PNG, WebP, PDF, DOCX, TXT</div>
+        <input id="file-picker" type="file" class="hidden" />
+      </div>
+
+      <div>
+        <label for="upload-name" class="block text-xs font-medium text-slate-600 mb-1">ชื่อไฟล์</label>
+        <input id="upload-name" type="text" placeholder="เว้นว่างเพื่อใช้ชื่อเดิม" class="w-full px-3.5 py-2 rounded-xl border border-hairline text-sm focus:outline-none focus:border-ultramarine" />
+      </div>
+
+      <div>
+        <label for="upload-category" class="block text-xs font-medium text-slate-600 mb-1">หมวดหมู่</label>
+        <select id="upload-category" class="w-full px-3.5 py-2 rounded-xl border border-hairline text-sm bg-white focus:outline-none focus:border-ultramarine">
+          <option value="รูปภาพ">รูปภาพ</option>
+          <option value="เอกสาร" selected>เอกสาร</option>
+          <option value="สัญญา / ใบเสร็จ">สัญญา / ใบเสร็จ</option>
+          <option value="อื่นๆ">อื่นๆ</option>
+        </select>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500">ความคืบหน้าการอัปโหลด</span>
+          <span id="upload-percent" class="font-semibold text-ultramarine tabular-nums">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-canvas rounded-full overflow-hidden border border-hairline">
+          <div id="upload-progress" class="h-full bg-ultramarine transition-all duration-200" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="document.getElementById('uploadModal').close()" class="px-4 py-2 rounded-xl border border-hairline text-sm text-slate-700 hover:bg-canvas">ยกเลิก</button>
+        <button id="confirm-upload-btn" type="button" class="px-4 py-2 rounded-xl bg-ultramarine hover:bg-blue-800 text-white text-sm font-medium">อัปโหลด</button>
+      </div>
     </div>
   </dialog>
 

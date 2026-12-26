@@ -4,6 +4,8 @@ import { auth } from "./firebase-client.js";
 const form = document.getElementById("login-form") || document.getElementById("loginForm");
 const pw = document.getElementById("login-password") || document.getElementById("password");
 const togglePw = document.getElementById("toggle-pw") || document.getElementById("togglePw");
+const eyeOpen = document.getElementById("eye-open");
+const eyeClosed = document.getElementById("eye-closed");
 const err = document.getElementById("login-error") || document.getElementById("loginErr");
 
 function setError(msg) {
@@ -16,7 +18,8 @@ if (togglePw && pw) {
   togglePw.addEventListener("click", () => {
     const hidden = pw.type === "password";
     pw.type = hidden ? "text" : "password";
-    togglePw.textContent = hidden ? "ซ่อน" : "ดู";
+    eyeOpen?.classList.toggle("hidden", hidden);
+    eyeClosed?.classList.toggle("hidden", !hidden);
   });
 }
 

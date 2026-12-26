@@ -26,6 +26,24 @@ function toast(msg) {
   setTimeout(() => el.remove(), 2800);
 }
 
+function setUploadProgress(pct) {
+  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+  $("upload-progress").style.width = `${clamped}%`;
+  $("upload-percent").textContent = `${clamped}%`;
+}
+
+function setPendingFile(file) {
+  pendingFile = file || null;
+  if (!pendingFile) {
+    $("upload-name").value = "";
+    $("upload-file-meta").textContent = "รองรับ JPG, PNG, WebP, PDF, DOCX, TXT";
+    return;
+  }
+  $("upload-name").value = pendingFile.name;
+  const kb = Math.max(1, Math.round(pendingFile.size / 1024));
+  $("upload-file-meta").textContent = `${pendingFile.name} · ${kb} KB`;
+}
+
 function base64ToBlob(base64, mimeType) {
   const bin = atob(base64);
   const bytes = new Uint8Array(bin.length);
@@ -85,37 +103,21 @@ function renderSidebar() {
   $("user-info").textContent = `${currentUser.email} (${currentRole})`;
   $("nav-dashboard").style.display = currentRole === "admin" ? "flex" : "none";
 
+  const isCollapsed = $("sidebar").classList.contains("w-20");
+
   document.querySelectorAll("[data-view]").forEach((btn) => {
     const active = btn.dataset.view === activeView;
-    btn.className = active
-      ? "w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-ultramarine-soft text-ultramarine"
-      : "w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-canvas";
+    btn.className = `w-full flex items-center ${isCollapsed ? "justify-center px-2" : "justify-between px-3"} py-2.5 rounded-xl text-sm font-medium ${
+      active ? "bg-ultramarine-soft text-ultramarine" : "text-slate-700 hover:bg-canvas"
+    }`;
   });
 
-  const box = $("category-filters");
   const pills = $("category-pills");
-  box.innerHTML = "";
   pills.innerHTML = "";
-
   CATEGORIES.forEach((cat) => {
     const key = cat === "ทั้งหมด" ? "all" : cat;
     const count = key === "all" ? files.length : files.filter((f) => f.category === cat).length;
     const active = categoryFilter === key;
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium ${
-      active ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-canvas"
-    }`;
-    btn.innerHTML = `<span>${cat}</span><span class="px-1.5 py-0.5 rounded-md text-[10px] tabular-nums ${
-      active ? "bg-white/15 text-white" : "bg-canvas text-slate-500"
-    }">${count}</span>`;
-    btn.onclick = () => {
-      categoryFilter = key;
-      activeView = "files";
-      render();
-    };
-    box.appendChild(btn);
 
     const pill = document.createElement("button");
     pill.type = "button";
@@ -206,6 +208,7 @@ function render() {
   $("view-dashboard").classList.toggle("hidden", activeView !== "dashboard");
   $("page-title").textContent =
     activeView === "home" ? "หน้าหลัก" : activeView === "dashboard" ? "Dashboard" : "ไฟล์ & เอกสาร";
+  $("upload-btn").classList.toggle("hidden", activeView !== "files");
 }
 
 async function loadData() {
@@ -249,10 +252,17 @@ $("backdrop").addEventListener("click", () => {
   $("backdrop").classList.add("hidden");
 });
 $("toggle-sidebar").addEventListener("click", () => {
-  const collapsed = $("sidebar").classList.toggle("w-20");
-  $("sidebar").classList.toggle("w-72", !collapsed);
+  const sidebar = $("sidebar");
+  const collapsed = sidebar.classList.toggle("w-20");
+  sidebar.classList.toggle("w-72", !collapsed);
+  sidebar.querySelector(".h-16").classList.toggle("justify-center", collapsed);
+  sidebar.querySelector(".h-16").classList.toggle("justify-between", !collapsed);
+  sidebar.querySelector(".h-16 > div").classList.toggle("hidden", collapsed);
   document.querySelectorAll(".sidebar-label").forEach((el) => el.classList.toggle("hidden", collapsed));
-  $("toggle-sidebar").textContent = collapsed ? "ขยาย" : "ย่อ";
+  $("toggle-sidebar").innerHTML = collapsed
+    ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>`
+    : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+  renderSidebar();
 });
 $("logout-btn").addEventListener("click", async () => {
   sessionStorage.removeItem("saledash_session");
@@ -332,9 +342,8 @@ $("cancel-edit-btn").addEventListener("click", () => {
 });
 
 $("upload-btn").addEventListener("click", () => {
-  pendingFile = null;
-  $("upload-name").value = "";
-  $("upload-progress").style.width = "0%";
+  setPendingFile(null);
+  setUploadProgress(0);
   $("uploadModal").showModal();
 });
 
@@ -345,19 +354,17 @@ dz.addEventListener("dragleave", () => dz.classList.remove("border-ultramarine",
 dz.addEventListener("drop", (e) => {
   e.preventDefault();
   dz.classList.remove("border-ultramarine", "bg-ultramarine-soft/40");
-  pendingFile = e.dataTransfer.files?.[0] || null;
-  if (pendingFile) $("upload-name").value = pendingFile.name;
+  setPendingFile(e.dataTransfer.files?.[0] || null);
 });
 $("file-picker").addEventListener("change", (e) => {
-  pendingFile = e.target.files?.[0] || null;
-  if (pendingFile) $("upload-name").value = pendingFile.name;
+  setPendingFile(e.target.files?.[0] || null);
 });
 
 $("confirm-upload-btn").addEventListener("click", async () => {
   if (!pendingFile) return toast("กรุณาเลือกไฟล์ก่อน");
   const btn = $("confirm-upload-btn");
   btn.disabled = true;
-  $("upload-progress").style.width = "40%";
+  setUploadProgress(35);
   try {
     const idToken = await currentUser.getIdToken(true);
     const customName = $("upload-name").value.trim() || pendingFile.name;
@@ -365,7 +372,7 @@ $("confirm-upload-btn").addEventListener("click", async () => {
     const category = $("upload-category").value;
 
     const driveRes = await uploadToDrive({ idToken, file: namedFile, category });
-    $("upload-progress").style.width = "80%";
+    setUploadProgress(75);
 
     const docRef = await addDoc(collection(db, "files"), {
       name: customName,
@@ -378,7 +385,7 @@ $("confirm-upload-btn").addEventListener("click", async () => {
     });
     await writeAudit("upload", docRef.id, driveRes.fileId);
 
-    $("upload-progress").style.width = "100%";
+    setUploadProgress(100);
     $("uploadModal").close();
     await loadData();
     render();
