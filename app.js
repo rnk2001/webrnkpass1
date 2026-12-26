@@ -119,7 +119,13 @@ function renderSidebar() {
 
   document.querySelectorAll("[data-view]").forEach((btn) => {
     const active = btn.dataset.view === activeView;
-    btn.className = `w-full flex items-center ${isCollapsed ? "justify-center px-2" : "justify-between px-3"} py-2.5 rounded-xl text-sm font-medium ${
+    const isDashboard = btn.dataset.view === "dashboard";
+    const alignClass = isCollapsed
+      ? "justify-center px-2"
+      : isDashboard
+        ? "justify-between px-3"
+        : "justify-start px-3";
+    btn.className = `w-full flex items-center gap-3 ${alignClass} py-2.5 rounded-xl text-sm font-medium ${
       active ? "bg-ultramarine-soft text-ultramarine" : "text-slate-700 hover:bg-canvas"
     }`;
   });
@@ -325,10 +331,6 @@ $("files-tbody").addEventListener("click", async (e) => {
   }
 
   btn.disabled = true;
-  if (act === "preview") {
-    $("preview-body").innerHTML = `<div class="py-10 text-center text-sm text-slate-500">กำลังโหลดตัวอย่างไฟล์...</div>`;
-    $("previewModal").showModal();
-  }
 
   try {
     const idToken = await currentUser.getIdToken(true);
@@ -348,17 +350,23 @@ $("files-tbody").addEventListener("click", async (e) => {
     } else if (act === "preview") {
       if (activePreviewUrl) URL.revokeObjectURL(activePreviewUrl);
       activePreviewUrl = url;
-      const mime = String(driveData.mimeType || "");
-      if (mime.startsWith("image/")) {
-        $("preview-body").innerHTML = `<img src="${url}" alt="${escapeHtml(row.name)}" class="max-w-full rounded-xl mx-auto" />`;
-      } else if (mime === "application/pdf") {
-        $("preview-body").innerHTML = `
-          <iframe src="${url}" class="w-full h-[420px] border-0 rounded-xl"></iframe>
-          <div class="mt-2 text-right"><a href="${url}" target="_blank" rel="noopener" class="text-xs text-ultramarine hover:underline">เปิดในแท็บใหม่</a></div>
-        `;
+      const opened = window.open(url, "_blank", "noopener");
+      if (opened) {
+        toast("เปิดตัวอย่างในแท็บใหม่แล้ว");
       } else {
-        const text = await blob.text();
-        $("preview-body").innerHTML = `<pre class="whitespace-pre-wrap bg-canvas p-4 rounded-xl text-xs text-slate-700">${escapeHtml(text.slice(0, 4000))}</pre>`;
+        const mime = String(driveData.mimeType || "");
+        if (mime.startsWith("image/")) {
+          $("preview-body").innerHTML = `<img src="${url}" alt="${escapeHtml(row.name)}" class="max-w-full rounded-xl mx-auto" />`;
+        } else if (mime === "application/pdf") {
+          $("preview-body").innerHTML = `
+            <iframe src="${url}" class="w-full h-[420px] border-0 rounded-xl"></iframe>
+            <div class="mt-2 text-right"><a href="${url}" target="_blank" rel="noopener" class="text-xs text-ultramarine hover:underline">เปิดในแท็บใหม่</a></div>
+          `;
+        } else {
+          const text = await blob.text();
+          $("preview-body").innerHTML = `<pre class="whitespace-pre-wrap bg-canvas p-4 rounded-xl text-xs text-slate-700">${escapeHtml(text.slice(0, 4000))}</pre>`;
+        }
+        $("previewModal").showModal();
       }
     }
   } catch (err) {
@@ -366,6 +374,7 @@ $("files-tbody").addEventListener("click", async (e) => {
     toast(msg);
     if (act === "preview") {
       $("preview-body").innerHTML = `<div class="p-4 rounded-xl bg-rose-50 text-rose-700 text-sm">${escapeHtml(msg)}</div>`;
+      $("previewModal").showModal();
     }
   } finally {
     btn.disabled = false;
