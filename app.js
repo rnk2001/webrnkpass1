@@ -370,26 +370,16 @@ $("files-tbody").addEventListener("click", async (e) => {
   btn.disabled = true;
   btn.textContent = act === "preview" ? "กำลังเปิด..." : "กำลังโหลด...";
 
-  let tab = null;
   try {
     if (act === "preview") {
-      tab = window.open("", "_blank");
-      if (tab) {
-        try {
-          tab.opener = null;
-        } catch {
-          // ignore
-        }
-      }
-
       const cachedUrl = previewUrlCache.get(row.driveFileId);
       if (cachedUrl) {
-        if (tab) {
-          tab.location.href = cachedUrl;
+        const opened = window.open(cachedUrl, "_blank", "noopener");
+        if (opened) {
+          toast("เปิดในแท็บใหม่แล้ว");
         } else {
-          window.open(cachedUrl, "_blank", "noopener");
+          toast("เบราว์เซอร์บล็อกแท็บใหม่ กรุณาอนุญาตป๊อปอัป");
         }
-        toast("เปิดในแท็บใหม่แล้ว");
         return;
       }
     }
@@ -409,15 +399,14 @@ $("files-tbody").addEventListener("click", async (e) => {
       toast("ดาวน์โหลดไฟล์แล้ว");
     } else if (act === "preview") {
       cachePreviewUrl(row.driveFileId, url);
-      if (tab) {
-        tab.location.href = url;
+      const opened = window.open(url, "_blank", "noopener");
+      if (opened) {
+        toast("เปิดในแท็บใหม่แล้ว");
       } else {
-        window.open(url, "_blank", "noopener");
+        toast("เบราว์เซอร์บล็อกแท็บใหม่ กรุณาอนุญาตป๊อปอัป");
       }
-      toast("เปิดในแท็บใหม่แล้ว");
     }
   } catch (err) {
-    if (tab && !tab.closed) tab.close();
     toast(err?.message || "เกิดข้อผิดพลาดในการดึงไฟล์");
   } finally {
     btn.disabled = false;
