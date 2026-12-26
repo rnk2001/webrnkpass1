@@ -17,13 +17,14 @@ let editingFile = null;
 let files = [];
 let users = [];
 let pendingFile = null;
+let activePreviewUrl = null;
 
 function toast(msg) {
   const el = document.createElement("div");
   el.className = "px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs shadow-lg border border-white/10";
   el.textContent = msg;
   $("toastWrap").appendChild(el);
-  setTimeout(() => el.remove(), 2800);
+  setTimeout(() => el.remove(), 3200);
 }
 
 function setUploadProgress(pct) {
@@ -45,10 +46,21 @@ function setPendingFile(file) {
 }
 
 function base64ToBlob(base64, mimeType) {
-  const bin = atob(base64);
+  const raw = String(base64 || "");
+  const clean = (raw.includes(",") ? raw.split(",")[1] : raw).replace(/\s+/g, "");
+  if (!clean) throw new Error("ไม่พบข้อมูลไฟล์จาก Google Drive");
+  const bin = atob(clean);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new Blob([bytes], { type: mimeType || "application/octet-stream" });
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function getUploadDaysInCurrentMonth() {
@@ -155,7 +167,7 @@ function renderFiles() {
   $("files-tbody").innerHTML = rows.map((f) => `
     <tr class="hover:bg-canvas/60">
       <td class="py-3 px-4 text-xs text-slate-500 tabular-nums">${f.createdAt?.toDate ? f.createdAt.toDate().toISOString().slice(0, 10) : "-"}</td>
-      <td class="py-3 px-4"><strong>${f.name}</strong> <span class="ml-1.5 px-2 py-0.5 rounded-full text-[11px] bg-ultramarine-soft text-ultramarine">${f.category}</span></td>
+      <td class="py-3 px-4"><strong>${escapeHtml(f.name)}</strong> <span class="ml-1.5 px-2 py-0.5 rounded-full text-[11px] bg-ultramarine-soft text-ultramarine">${escapeHtml(f.category)}</span></td>
       <td class="py-3 px-4 text-xs text-slate-600 tabular-nums">${f.sizeKB || 0} KB</td>
       <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
         <button type="button" class="px-2.5 py-1 rounded-lg border border-hairline text-xs hover:bg-canvas" data-act="preview" data-id="${f.id}">ดูตัวอย่าง</button>
@@ -184,10 +196,10 @@ function renderDashboard() {
       : "bg-emerald-50 text-emerald-700 border-emerald-200";
     return `
       <tr class="hover:bg-canvas/60">
-        <td class="py-3 px-4 font-medium text-slate-900">${u.name || "-"}</td>
-        <td class="py-3 px-4 text-slate-600">${u.email || "-"}</td>
-        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs bg-ultramarine-soft text-ultramarine">${u.role || "member"}</span></td>
-        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs border ${statusCls}">${u.status || "ใช้งานอยู่"}</span></td>
+        <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(u.name || "-")}</td>
+        <td class="py-3 px-4 text-slate-600">${escapeHtml(u.email || "-")}</td>
+        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs bg-ultramarine-soft text-ultramarine">${escapeHtml(u.role || "member")}</span></td>
+        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs border ${statusCls}">${escapeHtml(u.status || "ใช้งานอยู่")}</span></td>
         <td class="py-3 px-4">
           <div class="quota-track"><div class="quota-fill" style="width:${pct}%"></div></div>
           <div class="text-[11px] text-slate-500 mt-1 tabular-nums">${usedMB} MB / ${totalGB} GB (${pct}%)</div>
@@ -233,6 +245,13 @@ async function writeAudit(action, targetId, driveFileId) {
     createdAt: serverTimestamp(),
   });
 }
+
+$("previewModal").addEventListener("close", () => {
+  if (activePreviewUrl) {
+    URL.revokeObjectURL(activePreviewUrl);
+    activePreviewUrl = null;
+  }
+});
 
 document.querySelectorAll("[data-view]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -295,6 +314,22 @@ $("files-tbody").addEventListener("click", async (e) => {
     return;
   }
 
+  if (!row.driveFileId) {
+    const msg = "ไฟล์นี้ไม่มี driveFileId ในระบบ";
+    toast(msg);
+    if (act === "preview") {
+      $("preview-body").innerHTML = `<div class="p-4 rounded-xl bg-rose-50 text-rose-700 text-sm">${msg}</div>`;
+      $("previewModal").showModal();
+    }
+    return;
+  }
+
+  btn.disabled = true;
+  if (act === "preview") {
+    $("preview-body").innerHTML = `<div class="py-10 text-center text-sm text-slate-500">กำลังโหลดตัวอย่างไฟล์...</div>`;
+    $("previewModal").showModal();
+  }
+
   try {
     const idToken = await currentUser.getIdToken(true);
     const driveData = await fetchDriveFile({ idToken, fileId: row.driveFileId });
@@ -304,23 +339,36 @@ $("files-tbody").addEventListener("click", async (e) => {
     if (act === "download") {
       const a = document.createElement("a");
       a.href = url;
-      a.download = row.name;
+      a.download = row.name || "download";
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
       toast("ดาวน์โหลดไฟล์แล้ว");
     } else if (act === "preview") {
-      if ((driveData.mimeType || "").startsWith("image/")) {
-        $("preview-body").innerHTML = `<img src="${url}" alt="${row.name}" class="max-w-full rounded-xl mx-auto" />`;
-      } else if (driveData.mimeType === "application/pdf") {
-        $("preview-body").innerHTML = `<iframe src="${url}" class="w-full h-[420px] border-0 rounded-xl"></iframe>`;
+      if (activePreviewUrl) URL.revokeObjectURL(activePreviewUrl);
+      activePreviewUrl = url;
+      const mime = String(driveData.mimeType || "");
+      if (mime.startsWith("image/")) {
+        $("preview-body").innerHTML = `<img src="${url}" alt="${escapeHtml(row.name)}" class="max-w-full rounded-xl mx-auto" />`;
+      } else if (mime === "application/pdf") {
+        $("preview-body").innerHTML = `
+          <iframe src="${url}" class="w-full h-[420px] border-0 rounded-xl"></iframe>
+          <div class="mt-2 text-right"><a href="${url}" target="_blank" rel="noopener" class="text-xs text-ultramarine hover:underline">เปิดในแท็บใหม่</a></div>
+        `;
       } else {
         const text = await blob.text();
-        $("preview-body").innerHTML = `<pre class="whitespace-pre-wrap bg-canvas p-4 rounded-xl text-xs text-slate-700">${text.slice(0, 4000)}</pre>`;
+        $("preview-body").innerHTML = `<pre class="whitespace-pre-wrap bg-canvas p-4 rounded-xl text-xs text-slate-700">${escapeHtml(text.slice(0, 4000))}</pre>`;
       }
-      $("previewModal").showModal();
     }
   } catch (err) {
-    toast(err.message || "เกิดข้อผิดพลาด");
+    const msg = err?.message || "เกิดข้อผิดพลาดในการดึงไฟล์";
+    toast(msg);
+    if (act === "preview") {
+      $("preview-body").innerHTML = `<div class="p-4 rounded-xl bg-rose-50 text-rose-700 text-sm">${escapeHtml(msg)}</div>`;
+    }
+  } finally {
+    btn.disabled = false;
   }
 });
 
@@ -408,6 +456,7 @@ $("confirm-delete-btn").addEventListener("click", async () => {
     await deleteDriveFile({ idToken, fileId: row.driveFileId, ownerUid: row.ownerUid });
     await deleteDoc(doc(db, "files", row.id));
     await writeAudit("delete", row.id, row.driveFileId);
+    delete $("deleteModal").dataset.id;
     $("deleteModal").close();
     await loadData();
     render();
