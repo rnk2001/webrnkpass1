@@ -373,17 +373,25 @@ $("files-tbody").addEventListener("click", async (e) => {
   let tab = null;
   try {
     if (act === "preview") {
+      tab = window.open("", "_blank");
+      if (tab) {
+        try {
+          tab.opener = null;
+        } catch {
+          // ignore
+        }
+      }
+
       const cachedUrl = previewUrlCache.get(row.driveFileId);
       if (cachedUrl) {
-        const opened = window.open(cachedUrl, "_blank", "noopener");
-        if (opened) {
-          toast("เปิดในแท็บใหม่แล้ว");
+        if (tab) {
+          tab.location.href = cachedUrl;
         } else {
-          toast("เบราว์เซอร์บล็อกแท็บใหม่ กรุณาอนุญาตป๊อปอัป");
+          window.open(cachedUrl, "_blank", "noopener");
         }
+        toast("เปิดในแท็บใหม่แล้ว");
         return;
       }
-      tab = window.open("", "_blank", "noopener");
     }
 
     const driveData = await fetchDriveFileWithRetry(row.driveFileId);
@@ -403,15 +411,10 @@ $("files-tbody").addEventListener("click", async (e) => {
       cachePreviewUrl(row.driveFileId, url);
       if (tab) {
         tab.location.href = url;
-        toast("เปิดในแท็บใหม่แล้ว");
       } else {
-        const opened = window.open(url, "_blank", "noopener");
-        if (opened) {
-          toast("เปิดในแท็บใหม่แล้ว");
-        } else {
-          toast("เบราว์เซอร์บล็อกแท็บใหม่ กรุณาอนุญาตป๊อปอัป");
-        }
+        window.open(url, "_blank", "noopener");
       }
+      toast("เปิดในแท็บใหม่แล้ว");
     }
   } catch (err) {
     if (tab && !tab.closed) tab.close();
